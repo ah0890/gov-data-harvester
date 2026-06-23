@@ -1,0 +1,54 @@
+# =============================================================
+# County Scraper Configuration
+# TARGET: Flagler County (FL) Sheriff's Office — News Releases
+# A real, public, structured Florida county page (WordPress).
+# =============================================================
+
+target:
+  url: "https://flaglersheriff.com/news/"
+
+  pagination:
+    enabled: true
+    pattern: "https://flaglersheriff.com/news/page/{page}/"
+    start_page: 2
+    pages: 3
+    delay_between: 2
+
+scraper:
+  user_agent: "CountyDataBot/1.0 (contact: youremail@example.com)"
+  respect_robots: true
+  timeout: 30
+  retries: 3
+  retry_delay: 5
+
+selectors:
+  # ---------------------------------------------------------------
+  # STRATEGY: link_pattern  (robust — does not depend on CSS classes)
+  # It finds every <a> whose href matches link_pattern, and treats
+  # each as one record (title = link text, link = href).
+  # This is the recommended approach for blog/news-style listings.
+  # ---------------------------------------------------------------
+  strategy: "link_pattern"
+
+  # Regex the article URLs must match. Flagler news posts look like:
+  #   https://flaglersheriff.com/news/<some-slug>/
+  # We exclude pagination links like /news/page/2/.
+  link_pattern: "/news/(?!page/)[a-z0-9-]+/?$"
+
+  # Optional: pull a short summary from the post's container.
+  summary_css: "p"
+
+  # ---------------------------------------------------------------
+  # ALTERNATIVE STRATEGY: rows  (use when data is in a table/grid)
+  # Comment out the link_pattern block above and uncomment below.
+  # ---------------------------------------------------------------
+  # strategy: "rows"
+  # row_selector: "table#results tbody tr"
+  # fields:
+  #   case_number: { css: "td:nth-child(1)" }
+  #   address:     { css: "td:nth-child(2)" }
+  #   status:      { css: "td:nth-child(3)" }
+
+output:
+  filename_prefix: "flagler_news"
+  dedupe_key: "link"
